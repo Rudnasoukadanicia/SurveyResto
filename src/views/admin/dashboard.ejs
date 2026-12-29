@@ -1,0 +1,202 @@
+
+<%- include('../partiels/header') %>
+
+    <main class="admin-dashboard">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Tableau de bord LOUBOMO</h1>
+                <p>Bienvenue dans votre espace d'administration.</p>
+            </div>
+
+            <form action="/admin/logout" method="POST">
+                <button type="submit" class="btn-logout">
+                    Déconnexion
+                </button>
+            </form>
+        </div>
+
+        <!-- Statistiques -->
+        <section class="dashboard-stats">
+
+            <article class="stat-card">
+                <h3>Total des sondages</h3>
+                <p>
+                    <%= sondages.length %>
+                </p>
+            </article>
+
+            <article class="stat-card">
+                <h3>Messages reçus</h3>
+                <p>
+                    <%= contacts.length %>
+                </p>
+            </article>
+
+        </section>
+
+        <!-- Analyse des préférences -->
+        <section class="dashboard-section">
+            <h2>Analyse des préférences des clients</h2>
+        
+            <div class="charts-container">
+        
+                <article class="chart-card">
+                    <h3>Types de cuisine préférés</h3>
+                    <canvas id="typesPlatsChart"></canvas>
+                </article>
+        
+                <article class="chart-card">
+                    <h3>Budget des clients</h3>
+                    <canvas id="budgetChart"></canvas>
+                </article>
+        
+                <article class="chart-card">
+                    <h3>Services préférés</h3>
+                    <canvas id="serviceChart"></canvas>
+                </article>
+        
+                <article class="chart-card">
+                    <h3>Formule déjeuner</h3>
+                    <canvas id="dejeunerChart"></canvas>
+                </article>
+        
+                <article class="chart-card">
+                    <h3>Petit déjeuner et réservation</h3>
+                    <canvas id="petitDejeunerChart"></canvas>
+                </article>
+        
+            </div>
+        </section>
+
+        <!-- Résultats des sondages -->
+        <section class="dashboard-section">
+            <h2>Résultats des sondages</h2>
+
+            <% if (sondages.length===0) { %>
+                <p>Aucune réponse pour le moment.</p>
+                <% } else { %>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type de cuisine</th>
+                                    <th>Prix des plats </th>
+                                    <th>Services préférés</th>
+                                    <th>Formule déjeuner</th>
+                                    <th>Petit déjeuner et reservation</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% sondages.forEach((sondage)=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= Array.isArray(sondage.typesPlats) ? sondage.typesPlats.join(', ') : sondage.typesPlats %>
+                                        </td>
+                                        <td>
+                                            <%= sondage.budget %>
+                                        </td>
+                                        <td>
+                                            <%= sondage.modeService %>
+                                        </td>
+                                        <td>
+                                            <%= sondage.formuleDejeuner %>
+                                        </td>
+                                        <td>
+                                            <%= sondage.petitDejeunerReservation %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <% } %>
+        </section>
+
+        <!-- Messages de contact -->
+        <section class="dashboard-section">
+            <h2>Messages de contact</h2>
+
+            <% if (contacts.length===0) { %>
+                <p>Aucun message reçu pour le moment.</p>
+                <% } else { %>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% contacts.forEach((contact)=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= contact.nom %>
+                                        </td>
+                                        <td>
+                                            <%= contact.email %>
+                                        </td>
+                                        <td>
+                                            <%= contact.message %>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <% } %>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Récupération des statistiques envoyées par le contrôleur
+        const statistiques = JSON.parse('<%- JSON.stringify(statistiques) %>');
+
+        // Fonction pour créer un graphique
+        function creerGraphique(id, donnees, type = 'doughnut') {
+
+            const canvas = document.getElementById(id);
+
+            if (!canvas) return;
+
+            new Chart(canvas, {
+                type: type,
+                data: {
+                    labels: donnees.map(item => item.reponse),
+                    datasets: [{
+                        label: 'Nombre de réponses',
+                        data: donnees.map(item => item.nombre),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Création des cinq graphiques
+        creerGraphique('typesPlatsChart', statistiques.typesPlats);
+        creerGraphique('budgetChart', statistiques.budget, 'bar');
+        creerGraphique('serviceChart', statistiques.modeService);
+        creerGraphique('dejeunerChart', statistiques.formuleDejeuner);
+        creerGraphique('petitDejeunerChart', statistiques.petitDejeunerReservation);
+    </script>
+
+    <%- include('../partiels/footer') %>

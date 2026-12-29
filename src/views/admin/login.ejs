@@ -1,0 +1,31 @@
+<%- include('../partiels/header') %>
+
+    <main class="contact">
+        <h2>Administration LOUBOMO</h2>
+        <p>Connectez-vous pour consulter les résultats des sondages.</p>
+
+        <% if (error) { %>
+            <p class="error">
+                <%= error %>
+            </p>
+            <% } %>
+
+                <form action="/admin/login" method="POST">
+                    <div class="form-group">
+                        <label for="email">Adresse e-mail</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+
+                    <button type="submit" class="btn-sondages">
+                        Se connecter
+                    </button>
+                </form>
+    </main>
+
+    <%- include('../partiels/footer') %>
+    
