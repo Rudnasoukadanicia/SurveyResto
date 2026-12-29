@@ -16,6 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 
 const app = express();
+app.set('trust proxy', 1); // Trust the first proxy if behind a reverse proxy
 
 app.use(session({
     secret: process.env.SESSION_SECRET,
@@ -36,6 +37,7 @@ app.set('view engine', 'ejs');
 
 // Tell Express where to find your templates
 app.set('views', join(__dirname, 'src', 'views'));
+
 app.locals.NODE_ENV = NODE_ENV;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());

@@ -33,7 +33,15 @@ const loginAdmin = async (req, res) => {
         }
 
         req.session.admin = true;
-        res.redirect('/admin/dashboard');
+
+        req.session.save((err) => {
+            if (err) {
+                console.error('Erreur de sauvegarde de session :', err);
+                return res.status(500).send('Erreur lors de la création de la session.');
+            }
+
+            return res.redirect('/admin/dashboard');
+        });
     } catch (error) {
         console.error('Erreur lors de la connexion de l\'administrateur :', error);
         res.status(500).send('Erreur interne du serveur');
